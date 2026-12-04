@@ -5,17 +5,15 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
     
-    if (@available(iOS 12.0, *)) {
-        switch (UIScreen.mainScreen.traitCollection.userInterfaceStyle) {
-            case UIUserInterfaceStyleDark:
-                self.view.backgroundColor = [UIColor clearColor];
-                break;
-            case UIUserInterfaceStyleLight:
-            case UIUserInterfaceStyleUnspecified:
-                break;
-            default:
-                break;
-        }
+    switch (UIScreen.mainScreen.traitCollection.userInterfaceStyle) {
+        case UIUserInterfaceStyleDark:
+            self.view.backgroundColor = [UIColor clearColor];
+            break;
+        case UIUserInterfaceStyleLight:
+        case UIUserInterfaceStyleUnspecified:
+            break;
+        default:
+            break;
     }
     
 }

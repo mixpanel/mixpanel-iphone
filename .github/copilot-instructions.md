@@ -6,7 +6,7 @@ This repository contains the **Mixpanel iOS SDK** (Objective-C), an analytics li
 
 **Key characteristics:**
 - Language: Objective-C (not Swift - a Swift SDK exists in a separate repo `mixpanel-swift`)
-- Minimum iOS deployment target: 11.0 (tvOS 11.0, watchOS 4.0, macOS 10.13)
+- Minimum deployment target: iOS 15.0 (tvOS 15.0, watchOS 9.0, macOS 12.0)
 - License: Apache 2.0
 - Package managers supported: CocoaPods, Carthage, Swift Package Manager
 

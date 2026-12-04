@@ -335,19 +335,15 @@ static NSString *const kDefaultKeyHadPersistedDistinctId = @"MPHadPersistedDisti
 {
     id unarchivedData = nil;
     @try {
-        if (@available(iOS 11, macOS 10.13, tvOS 11, watchOS 4, *)) {
-            NSError *error = nil;
-            NSData *data = [NSData dataWithContentsOfFile:filePath];
-            unarchivedData = [NSKeyedUnarchiver unarchivedObjectOfClasses:
-                              [NSSet setWithArray:@[[NSArray class], [NSDictionary class], [NSSet class],
-                                                    [NSString class], [NSDate class], [NSURL class],
-                                                    [NSNumber class], [NSNull class]]]
-                                                                 fromData:data error:&error];
-            if (error) {
-                MPLogError(@"%@ got error while unarchiving data in %@: %@", self, filePath, error);
-            }
-        } else {
-            unarchivedData = [NSKeyedUnarchiver unarchiveObjectWithFile:filePath];
+        NSError *error = nil;
+        NSData *data = [NSData dataWithContentsOfFile:filePath];
+        unarchivedData = [NSKeyedUnarchiver unarchivedObjectOfClasses:
+                          [NSSet setWithArray:@[[NSArray class], [NSDictionary class], [NSSet class],
+                                                [NSString class], [NSDate class], [NSURL class],
+                                                [NSNumber class], [NSNull class]]]
+                                                             fromData:data error:&error];
+        if (error) {
+            MPLogError(@"%@ got error while unarchiving data in %@: %@", self, filePath, error);
         }
         // this check is inside the try-catch as the unarchivedData may be a non-NSObject, not responding to `isKindOfClass:` or `respondsToSelector:`
         if (![unarchivedData isKindOfClass:class]) {

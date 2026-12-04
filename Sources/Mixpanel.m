@@ -1049,32 +1049,17 @@ typedef NSDictionary*(^PropertyUpdate)(NSDictionary*);
 {
 #if !MIXPANEL_NO_REACHABILITY_SUPPORT
     if (![Mixpanel isAppExtension]) {
-        if (@available(iOS 12, *)) {
-            NSDictionary *radioDict = telephonyInfo.serviceCurrentRadioAccessTechnology;
-            NSMutableString *radio = [NSMutableString new];
-            [radioDict enumerateKeysAndObjectsUsingBlock:^(NSString *key, NSString *value, BOOL * _Nonnull stop) {
-                if (value && [value hasPrefix:@"CTRadioAccessTechnology"]) {
-                    if (radio.length > 0) {
-                        [radio appendString:@","];
-                    }
-                    [radio appendString:[value substringFromIndex:23]];
+        NSDictionary *radioDict = telephonyInfo.serviceCurrentRadioAccessTechnology;
+        NSMutableString *radio = [NSMutableString new];
+        [radioDict enumerateKeysAndObjectsUsingBlock:^(NSString *key, NSString *value, BOOL * _Nonnull stop) {
+            if (value && [value hasPrefix:@"CTRadioAccessTechnology"]) {
+                if (radio.length > 0) {
+                    [radio appendString:@","];
                 }
-            }];
-            return radio.length == 0 ? @"None" : [radio copy];
-        } else {
-            NSString *radio = nil;
-            if (@available(iOS 12, *)) {
-                radio = [[telephonyInfo.serviceCurrentRadioAccessTechnology allValues] firstObject];
-            } else {
-                radio = telephonyInfo.currentRadioAccessTechnology;
+                [radio appendString:[value substringFromIndex:23]];
             }
-            if (!radio) {
-                radio = @"None";
-            } else if ([radio hasPrefix:@"CTRadioAccessTechnology"]) {
-                radio = [radio substringFromIndex:23];
-            }
-            return radio;
-        }
+        }];
+        return radio.length == 0 ? @"None" : [radio copy];
     }
 #endif
     return @"";
@@ -1128,21 +1113,17 @@ typedef NSDictionary*(^PropertyUpdate)(NSDictionary*);
 #if !MIXPANEL_NO_REACHABILITY_SUPPORT
     if (![Mixpanel isAppExtension]) {
         CTCarrier *carrier = nil;
-        if (@available(iOS 12, *)) {
-            NSArray *carriers = [[telephonyInfo serviceSubscriberCellularProviders] allValues];
-            // Find the first carrier object that has a non-empty name
-            for (CTCarrier *carrierCandidate in carriers) {
-                if (carrierCandidate.carrierName.length != 0) {
-                    carrier = carrierCandidate;
-                    break;
-                }
+        NSArray *carriers = [[telephonyInfo serviceSubscriberCellularProviders] allValues];
+        // Find the first carrier object that has a non-empty name
+        for (CTCarrier *carrierCandidate in carriers) {
+            if (carrierCandidate.carrierName.length != 0) {
+                carrier = carrierCandidate;
+                break;
             }
-            // Use the first object as fallback in case there are no carriers with a name
-            if (carrier == nil) {
-                carrier = carriers.firstObject;
-            }
-        } else {
-            carrier = [telephonyInfo subscriberCellularProvider];
+        }
+        // Use the first object as fallback in case there are no carriers with a name
+        if (carrier == nil) {
+            carrier = carriers.firstObject;
         }
         [p setValue:carrier.carrierName forKey:@"$carrier"];
     }
