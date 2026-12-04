@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name         = 'Mixpanel'
-  s.version      = '5.0.8'
+  s.version      = '5.0.10'
   s.summary      = 'iPhone tracking library for Mixpanel Analytics'
   s.description  = 'iPhone tracking library for Mixpanel Analytics. CocoaPods support is deprecated; use Swift Package Manager. See https://github.com/mixpanel/mixpanel-iphone#1-install-mixpanel'
   s.deprecated   = true
