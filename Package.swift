@@ -1,14 +1,14 @@
-// swift-tools-version:5.3
+// swift-tools-version:5.7
 
 import PackageDescription
 
 let package = Package(
     name: "Mixpanel",
     platforms: [
-      .iOS(.v11),
-      .tvOS(.v11),
-      .macOS(.v10_13),
-      .watchOS(.v4),
+      .iOS(.v15),
+      .tvOS(.v15),
+      .macOS(.v12),
+      .watchOS(.v9),
     ],
     products: [
         .library(name: "Mixpanel", targets: ["Mixpanel"]),
