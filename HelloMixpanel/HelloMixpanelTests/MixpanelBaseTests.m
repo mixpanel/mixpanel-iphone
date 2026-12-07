@@ -100,13 +100,15 @@
 #endif
     if (dbPath) {
         NSFileManager *manager = [NSFileManager defaultManager];
-        if ([manager fileExistsAtPath:dbPath]) {
-            NSError *error = nil;
-            [manager removeItemAtPath:dbPath error:&error];
-            if (error) {
-                NSLog(@"Unable to remove database file at path: %@ error: %@", dbPath, error);
-            } else {
-                NSLog(@"Deleted database file at path: %@", dbPath);
+        for (NSString *path in @[dbPath, [dbPath stringByAppendingString:@"-wal"], [dbPath stringByAppendingString:@"-shm"]]) {
+            if ([manager fileExistsAtPath:path]) {
+                NSError *error = nil;
+                [manager removeItemAtPath:path error:&error];
+                if (error) {
+                    NSLog(@"Unable to remove database file at path: %@ error: %@", path, error);
+                } else {
+                    NSLog(@"Deleted database file at path: %@", path);
+                }
             }
         }
     }

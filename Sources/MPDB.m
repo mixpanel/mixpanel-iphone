@@ -59,8 +59,17 @@
         int openFlags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE;
 #if TARGET_OS_IOS && !TARGET_OS_MACCATALYST && !TARGET_OS_SIMULATOR
         // Keep the database and its WAL/SHM files writable in the background after first unlock,
-        // otherwise WAL writes can hang while the device is locked.
+        // otherwise WAL writes can hang while the device is locked. The open flag only covers files
+        // SQLite creates, so files left by older SDK versions are updated too.
         openFlags |= SQLITE_OPEN_FILEPROTECTION_COMPLETEUNTILFIRSTUSERAUTHENTICATION;
+        for (NSString *path in [self databaseFilePaths]) {
+            NSError *error = nil;
+            if ([[NSFileManager defaultManager] fileExistsAtPath:path] &&
+                ![[NSFileManager defaultManager] setAttributes:@{NSFileProtectionKey: NSFileProtectionCompleteUntilFirstUserAuthentication}
+                                                  ofItemAtPath:path error:&error]) {
+                MPLogWarning(@"Unable to set file protection at path: %@ error: %@", path, error);
+            }
+        }
 #endif
         if (sqlite3_open_v2([dbPath UTF8String], &_connection, openFlags, nil) != SQLITE_OK ) {
             [self logSqlError: [NSString stringWithFormat:@"Error opening or creating database at path: %@", dbPath]];
@@ -78,7 +87,13 @@
     sqlite3_stmt *pragmaStatement;
     if (sqlite3_prepare_v2(self.connection, "PRAGMA journal_mode=WAL;", -1, &pragmaStatement, nil) == SQLITE_OK) {
         if (sqlite3_step(pragmaStatement) == SQLITE_ROW) {
-            MPLogInfo(@"SQLite journal mode set to %s", sqlite3_column_text(pragmaStatement, 0));
+            // The pragma returns the journal mode actually in effect.
+            const char *mode = (const char *)sqlite3_column_text(pragmaStatement, 0);
+            if (mode && strcmp(mode, "wal") == 0) {
+                MPLogInfo(@"SQLite journal mode set to wal");
+            } else {
+                MPLogWarning(@"Could not enable journal_mode=WAL, using %s", mode ? mode : "unknown");
+            }
         } else {
             [self logSqlError:@"Failed to enable journal_mode=WAL"];
         }
@@ -94,18 +109,27 @@
     MPLogInfo(@"Connection to database closed.");
 }
 
+// The database file plus its WAL and shared-memory files.
+- (NSArray<NSString *> *)databaseFilePaths {
+    NSString *dbPath = [self pathToDB];
+    if (!dbPath) {
+        return @[];
+    }
+    return @[dbPath, [dbPath stringByAppendingString:@"-wal"], [dbPath stringByAppendingString:@"-shm"]];
+}
+
 - (void)recreate {
     [self close];
-    NSString *dbPath = [self pathToDB];
-    if (dbPath) {
-        NSFileManager *manager = [NSFileManager defaultManager];
-        if ([manager fileExistsAtPath:dbPath]) {
+    // Remove the WAL too, otherwise its frames can be replayed into the new database.
+    NSFileManager *manager = [NSFileManager defaultManager];
+    for (NSString *path in [self databaseFilePaths]) {
+        if ([manager fileExistsAtPath:path]) {
             NSError *error = nil;
-            [manager removeItemAtPath:dbPath error:&error];
+            [manager removeItemAtPath:path error:&error];
             if (error) {
-                MPLogWarning(@"Unable to remove database file at path: %@ error: %@", dbPath, error);
+                MPLogWarning(@"Unable to remove database file at path: %@ error: %@", path, error);
             } else {
-                MPLogInfo(@"Deleted database file at path: %@", dbPath);
+                MPLogInfo(@"Deleted database file at path: %@", path);
             }
         }
     }

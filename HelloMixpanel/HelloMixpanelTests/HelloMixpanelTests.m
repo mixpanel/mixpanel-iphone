@@ -799,9 +799,10 @@
     sqlite3 *connection = NULL;
     sqlite3_stmt *statement = NULL;
     NSString *result = nil;
-    sqlite3_open([dbPath UTF8String], &connection);
+    XCTAssertEqual(sqlite3_open([dbPath UTF8String], &connection), SQLITE_OK);
     if (sqlite3_prepare_v2(connection, [query UTF8String], -1, &statement, NULL) == SQLITE_OK && sqlite3_step(statement) == SQLITE_ROW) {
-        result = [NSString stringWithUTF8String:(const char *)sqlite3_column_text(statement, 0)];
+        const unsigned char *text = sqlite3_column_text(statement, 0);
+        result = text ? [NSString stringWithUTF8String:(const char *)text] : nil;
     }
     sqlite3_finalize(statement);
     sqlite3_close(connection);
