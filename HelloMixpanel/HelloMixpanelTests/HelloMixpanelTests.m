@@ -49,6 +49,8 @@
     Mixpanel *testMixpanel = [[Mixpanel alloc] initWithToken:[self randomTokenId] trackAutomaticEvents:YES andFlushInterval:60];
     NSArray<NSDictionary *> *requests = [self stubNetworkForMixpanel:testMixpanel];
     [testMixpanel identify:@"d1"];
+    // identify queues its $identify event from inside its own async block; let it land before the flush.
+    [self waitForMixpanelQueues:testMixpanel];
     for (NSUInteger i=0, n=50; i<n; i++) {
         [testMixpanel track:[NSString stringWithFormat:@"event %lu", (unsigned long)i]];
     }
