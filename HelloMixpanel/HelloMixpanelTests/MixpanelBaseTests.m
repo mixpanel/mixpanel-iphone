@@ -9,8 +9,53 @@
 #import "MixpanelBaseTests.h"
 #import "TestConstants.h"
 #import "MixpanelPrivate.h"
+#import "MPNetworkPrivate.h"
+#import <objc/runtime.h>
 
 #define MIXPANEL_NO_AUTOMATIC_EVENTS_SUPPORT 1
+
+static NSMutableArray<NSDictionary *> *stubbedRequests;
+
+// Answers every request with 200 "1" (the API's success response) and records what was sent.
+@interface MPStubURLProtocol : NSURLProtocol
+@end
+
+@implementation MPStubURLProtocol
+
++ (BOOL)canInitWithRequest:(NSURLRequest *)request {
+    return YES;
+}
+
++ (NSURLRequest *)canonicalRequestForRequest:(NSURLRequest *)request {
+    return request;
+}
+
+- (void)startLoading {
+    // URL loading moves the body into a stream before it reaches the protocol.
+    NSMutableData *body = [NSMutableData data];
+    NSInputStream *stream = self.request.HTTPBodyStream;
+    [stream open];
+    uint8_t buffer[4096];
+    NSInteger length;
+    while ((length = [stream read:buffer maxLength:sizeof(buffer)]) > 0) {
+        [body appendBytes:buffer length:length];
+    }
+    [stream close];
+    id json = [NSJSONSerialization JSONObjectWithData:body options:0 error:nil];
+    @synchronized (stubbedRequests) {
+        [stubbedRequests addObject:@{@"path": self.request.URL.path, @"body": json ?: @[]}];
+    }
+
+    NSHTTPURLResponse *response = [[NSHTTPURLResponse alloc] initWithURL:self.request.URL statusCode:200 HTTPVersion:@"HTTP/1.1" headerFields:nil];
+    [self.client URLProtocol:self didReceiveResponse:response cacheStoragePolicy:NSURLCacheStorageNotAllowed];
+    [self.client URLProtocol:self didLoadData:[@"1" dataUsingEncoding:NSUTF8StringEncoding]];
+    [self.client URLProtocolDidFinishLoading:self];
+}
+
+- (void)stopLoading {
+}
+
+@end
 
 @implementation MixpanelBaseTests
 
@@ -25,6 +70,25 @@
     NSUserDefaults *defaults = [[NSUserDefaults alloc] initWithSuiteName:@"Mixpanel"];
     [defaults removeObjectForKey:@"MPFirstOpen"];
     [super tearDown];
+}
+
+- (NSArray<NSDictionary *> *)stubNetworkForMixpanel:(Mixpanel *)mixpanel {
+    stubbedRequests = [NSMutableArray array];
+    NSURLSessionConfiguration *config = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+    config.protocolClasses = @[[MPStubURLProtocol class]];
+    NSURLSession *stubSession = [NSURLSession sessionWithConfiguration:config];
+
+    Method method = class_getClassMethod([MPNetwork class], @selector(sharedURLSession));
+    IMP originalIMP = method_setImplementation(method, imp_implementationWithBlock(^NSURLSession *(id cls) {
+        return stubSession;
+    }));
+    [self addTeardownBlock:^{
+        method_setImplementation(method, originalIMP);
+        [stubSession invalidateAndCancel];
+    }];
+
+    mixpanel.serverURL = @"https://stub.mixpanel.test";
+    return stubbedRequests;
 }
 
 - (NSString *)randomTokenId {
