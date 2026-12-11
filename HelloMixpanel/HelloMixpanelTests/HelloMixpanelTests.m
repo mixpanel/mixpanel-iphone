@@ -445,6 +445,7 @@
         [self waitForMixpanelQueues:firstInstall];
         [self waitForMixpanelQueues:secondInstall];
         deviceId = [firstInstall defaultDeviceId];
+        XCTAssertNil([firstInstall uniqueIdentifierForDevice], @"zeroed identifierForVendor must be treated as unavailable");
     } @finally {
         method_setImplementation(method, originalIMP);
     }
@@ -455,6 +456,47 @@
     XCTAssertNotEqualObjects(firstInstall.anonymousId, secondInstall.anonymousId, @"App Clip users must not share one anonymous id");
     [self removeDBfile:firstInstall.apiToken];
     [self removeDBfile:secondInstall.apiToken];
+}
+
+- (void)testSavedZeroedDeviceIdIsReplaced {
+    // Older versions saved the all-zero App Clip identifierForVendor as the device ID.
+    NSString *zeroedUUID = [[[NSUUID alloc] initWithUUIDBytes:(uuid_t){0}] UUIDString];
+    NSString *testToken = [self randomTokenId];
+    MixpanelIdentity *saved = [[MixpanelIdentity alloc] initWithDistinctId:[DEVICE_PREFIX stringByAppendingString:zeroedUUID]
+                                                          peopleDistinctId:nil
+                                                               anonymousId:zeroedUUID
+                                                                    userId:nil
+                                                                     alias:nil
+                                                    hadPersistedDistinctId:NO];
+    [MixpanelPersistence saveIdentity:saved apiToken:testToken];
+
+    Mixpanel *testMixpanel = [[Mixpanel alloc] initWithToken:testToken trackAutomaticEvents:NO andFlushInterval:60];
+    [self waitForMixpanelQueues:testMixpanel];
+
+    XCTAssertNotEqualObjects(testMixpanel.anonymousId, zeroedUUID, @"saved zeroed anonymous id should be replaced");
+    XCTAssertEqualObjects(testMixpanel.distinctId, [DEVICE_PREFIX stringByAppendingString:testMixpanel.anonymousId], @"unidentified distinct id should follow the new anonymous id");
+    XCTAssertEqualObjects([MixpanelPersistence loadIdentity:testToken].anonymousId, testMixpanel.anonymousId, @"replacement should be saved");
+    [self removeDBfile:testToken];
+}
+
+- (void)testSavedZeroedDeviceIdIsReplacedKeepingUserId {
+    NSString *zeroedUUID = [[[NSUUID alloc] initWithUUIDBytes:(uuid_t){0}] UUIDString];
+    NSString *testToken = [self randomTokenId];
+    MixpanelIdentity *saved = [[MixpanelIdentity alloc] initWithDistinctId:@"user-1"
+                                                          peopleDistinctId:@"user-1"
+                                                               anonymousId:zeroedUUID
+                                                                    userId:@"user-1"
+                                                                     alias:nil
+                                                    hadPersistedDistinctId:YES];
+    [MixpanelPersistence saveIdentity:saved apiToken:testToken];
+
+    Mixpanel *testMixpanel = [[Mixpanel alloc] initWithToken:testToken trackAutomaticEvents:NO andFlushInterval:60];
+    [self waitForMixpanelQueues:testMixpanel];
+
+    XCTAssertNotEqualObjects(testMixpanel.anonymousId, zeroedUUID, @"saved zeroed anonymous id should be replaced");
+    XCTAssertEqualObjects(testMixpanel.distinctId, @"user-1", @"identified distinct id must be kept");
+    XCTAssertEqualObjects(testMixpanel.userId, @"user-1", @"user id must be kept");
+    [self removeDBfile:testToken];
 }
 
 - (void)testArchive {

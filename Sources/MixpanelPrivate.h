@@ -94,6 +94,7 @@ static BOOL IdentifiedFlag = NO;
 - (NSString *)deviceModel;
 
 - (NSString *)defaultDeviceId;
+- (NSString *)uniqueIdentifierForDevice;
 - (void)archive;
 
 // for group caching

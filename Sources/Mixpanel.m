@@ -6,6 +6,7 @@
 
 #import <objc/runtime.h>
 #import <TargetConditionals.h>
+#import <uuid/uuid.h>
 #import "Mixpanel.h"
 #import "MixpanelPeople.h"
 #import "MixpanelPeoplePrivate.h"
@@ -33,6 +34,21 @@
 
 #define VERSION @"5.0.8"
 #define DEVICE_PREFIX @"$device:"
+
+// App Clips return an all-zero identifierForVendor, which would merge every user into one distinct_id.
+static BOOL MPIsNullUUIDString(NSString *string)
+{
+    if ([string hasPrefix:DEVICE_PREFIX]) {
+        string = [string substringFromIndex:DEVICE_PREFIX.length];
+    }
+    NSUUID *uuid = string ? [[NSUUID alloc] initWithUUIDString:string] : nil;
+    if (!uuid) {
+        return NO;
+    }
+    uuid_t bytes;
+    [uuid getUUIDBytes:bytes];
+    return uuid_is_null(bytes);
+}
 
 
 @implementation Mixpanel
@@ -968,6 +984,17 @@ typedef NSDictionary*(^PropertyUpdate)(NSDictionary*);
     self.userId = mixpanelIdentity.userId;
     self.alias = mixpanelIdentity.alias;
     self.hadPersistedDistinctId = mixpanelIdentity.hadPersistedDistinctId;
+    // Older versions could save the all-zero App Clip identifierForVendor. Replace it so these users stop sharing one ID.
+    BOOL zeroedDistinctId = MPIsNullUUIDString(self.distinctId);
+    if (zeroedDistinctId || MPIsNullUUIDString(self.anonymousId)) {
+        if (!self.anonymousId || MPIsNullUUIDString(self.anonymousId)) {
+            self.anonymousId = [self defaultDeviceId];
+        }
+        if (zeroedDistinctId) {
+            self.distinctId = [DEVICE_PREFIX stringByAppendingString:self.anonymousId];
+        }
+        [MixpanelPersistence saveIdentity:[self currentMixpanelIdentity] apiToken:self.apiToken];
+    }
     if (!self.distinctId) {
         self.anonymousId = [self defaultDeviceId];
         self.distinctId = [DEVICE_PREFIX stringByAppendingString:self.anonymousId];
@@ -1027,8 +1054,7 @@ typedef NSDictionary*(^PropertyUpdate)(NSDictionary*);
 #if !TARGET_OS_WATCH && !TARGET_OS_OSX
     if (!distinctId && NSClassFromString(@"UIDevice")) {
         distinctId = [[UIDevice currentDevice].identifierForVendor UUIDString];
-        // App Clips return an all-zero identifierForVendor, which would merge every user into one distinct_id.
-        if ([distinctId isEqualToString:@"00000000-0000-0000-0000-000000000000"]) {
+        if (MPIsNullUUIDString(distinctId)) {
             distinctId = nil;
         }
     }

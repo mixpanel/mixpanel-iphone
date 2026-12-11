@@ -73,10 +73,10 @@ NS_ASSUME_NONNULL_BEGIN
  The distinct ID of the current user.
 
  A distinct ID is a string that uniquely identifies one of your users. By default,
- we'll use the device's advertisingIdentifier UUIDString, if that is not available
- we'll use the device's identifierForVendor UUIDString, and finally if that
- is not available (or is all zeros, as in App Clips) we will generate a new random
- UUIDString. To change the
+ it is "$device:" plus a random UUIDString. With <code>useUniqueDistinctId</code> or
+ <code>MIXPANEL_UNIQUE_DISTINCT_ID</code>, we use the device's identifierForVendor
+ UUIDString instead, unless it is unavailable or all zeros (as in App Clips). The ID is
+ saved and reused until <code>reset</code> or <code>optOutTracking</code>. To change the
  current distinct ID, use the <code>identify:</code> method.
  */
 @property (atomic, readonly, copy) NSString *distinctId;
@@ -85,9 +85,10 @@ NS_ASSUME_NONNULL_BEGIN
  The default anonymous Id / distinct Id  given to the events before identify.
 
  A default distinct ID is a string that uniquely identifies the anonymous activity.
- By default, we'll use the device's advertisingIdentifier UUIDString, if that is not
- available we'll use the device's identifierForVendor UUIDString, and finally if that
- is not available (or is all zeros, as in App Clips) we will generate a new random UUIDString.
+ By default, we'll use a random UUIDString. With <code>useUniqueDistinctId</code> or
+ <code>MIXPANEL_UNIQUE_DISTINCT_ID</code>, we use the device's identifierForVendor
+ UUIDString instead, unless it is unavailable or all zeros (as in App Clips). The ID is
+ saved and reused until <code>reset</code> or <code>optOutTracking</code>.
  */
 @property (atomic, readonly, copy) NSString *anonymousId;
 
@@ -334,14 +335,15 @@ NS_ASSUME_NONNULL_BEGIN
 /*!
  Sets the distinct ID of the current user.
 
- Mixpanel uses a randomly generated persistent UUID as the default local distinct ID.
+ Mixpanel uses a randomly generated UUID as the default local distinct ID. It is saved
+ and reused until <code>reset</code> or <code>optOutTracking</code>.
 
  If you want to  use a unique persistent UUID, you can define the
  <code>MIXPANEL_UNIQUE_DISTINCT_ID</code>  preprocessor flag in your build settings.
  It then uses the IFV String (`UIDevice.current().identifierForVendor`) as the default local distinct ID.
  This ID will identify a user across all apps by the same vendor, but cannot be used to link the same
  user across apps from different vendors. If we are unable to get an IFV, or it is all zeros (App Clips),
- we will fall back to generating a random persistent UUID.
+ we will fall back to a random UUID, which is saved until <code>reset</code> or <code>optOutTracking</code>.
 
  For tracking events, you do not need to call <code>identify:</code>.
  However, <b>Mixpanel User profiles always require an
