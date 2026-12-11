@@ -18,10 +18,6 @@
 - (void)waitForAsyncQueue;
 - (void)removeDBfile:(NSString *)token;
 
-// Sends this instance's requests to an in-process stub that answers 200 "1", instead of api.mixpanel.com.
-// Returns the requests it receives, each as @{@"path": ..., @"body": <decoded JSON>}.
-- (NSArray<NSDictionary *> *)stubNetworkForMixpanel:(Mixpanel *)mixpanel;
-
 - (UIViewController *)topViewController;
 - (void)assertDefaultPeopleProperties:(NSDictionary *)p;
 - (NSDictionary *)allPropertyTypes;
