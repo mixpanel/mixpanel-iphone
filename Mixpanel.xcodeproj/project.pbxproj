@@ -63,7 +63,6 @@
 		86542FB8260AB14F00C478DE /* MixpanelExceptionHandler.h in Headers */ = {isa = PBXBuildFile; fileRef = 86542F9A260AB14E00C478DE /* MixpanelExceptionHandler.h */; };
 		86542FB9260AB14F00C478DE /* MixpanelPrivate.h in Headers */ = {isa = PBXBuildFile; fileRef = 86542F9B260AB14E00C478DE /* MixpanelPrivate.h */; settings = {ATTRIBUTES = (Private, ); }; };
 		86542FBA260AB14F00C478DE /* MixpanelGroup.m in Sources */ = {isa = PBXBuildFile; fileRef = 86542F9C260AB14E00C478DE /* MixpanelGroup.m */; };
-		86542FBD260AB14F00C478DE /* MPFoundation.h in Headers */ = {isa = PBXBuildFile; fileRef = 86542F9F260AB14E00C478DE /* MPFoundation.h */; };
 		86542FBE260AB14F00C478DE /* MixpanelGroup.h in Headers */ = {isa = PBXBuildFile; fileRef = 86542FA1260AB14F00C478DE /* MixpanelGroup.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		86542FC0260AB14F00C478DE /* MixpanelPeople.h in Headers */ = {isa = PBXBuildFile; fileRef = 86542FA3260AB14F00C478DE /* MixpanelPeople.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		86542FD1260AB20800C478DE /* MixpanelWatchProperties.h in Headers */ = {isa = PBXBuildFile; fileRef = 86542F9E260AB14E00C478DE /* MixpanelWatchProperties.h */; };
@@ -107,9 +106,6 @@
 		865430D0260AB2A600C478DE /* MixpanelType.m in Sources */ = {isa = PBXBuildFile; fileRef = 86542F84260AB14D00C478DE /* MixpanelType.m */; };
 		865430D5260AB2A700C478DE /* MixpanelType.m in Sources */ = {isa = PBXBuildFile; fileRef = 86542F84260AB14D00C478DE /* MixpanelType.m */; };
 		865430DA260AB2A700C478DE /* MixpanelType.m in Sources */ = {isa = PBXBuildFile; fileRef = 86542F84260AB14D00C478DE /* MixpanelType.m */; };
-		865430FD260AB2B400C478DE /* MPFoundation.h in Headers */ = {isa = PBXBuildFile; fileRef = 86542F9F260AB14E00C478DE /* MPFoundation.h */; };
-		86543102260AB2B400C478DE /* MPFoundation.h in Headers */ = {isa = PBXBuildFile; fileRef = 86542F9F260AB14E00C478DE /* MPFoundation.h */; };
-		86543107260AB2B500C478DE /* MPFoundation.h in Headers */ = {isa = PBXBuildFile; fileRef = 86542F9F260AB14E00C478DE /* MPFoundation.h */; };
 		8654311B260AB2BC00C478DE /* MPNetwork.h in Headers */ = {isa = PBXBuildFile; fileRef = 86542F88260AB14E00C478DE /* MPNetwork.h */; };
 		8654311C260AB2BC00C478DE /* MPNetwork.h in Headers */ = {isa = PBXBuildFile; fileRef = 86542F88260AB14E00C478DE /* MPNetwork.h */; };
 		86543121260AB2BD00C478DE /* MPNetwork.h in Headers */ = {isa = PBXBuildFile; fileRef = 86542F88260AB14E00C478DE /* MPNetwork.h */; };
@@ -232,7 +228,6 @@
 		86542F9B260AB14E00C478DE /* MixpanelPrivate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MixpanelPrivate.h; sourceTree = "<group>"; };
 		86542F9C260AB14E00C478DE /* MixpanelGroup.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MixpanelGroup.m; sourceTree = "<group>"; };
 		86542F9E260AB14E00C478DE /* MixpanelWatchProperties.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MixpanelWatchProperties.h; sourceTree = "<group>"; };
-		86542F9F260AB14E00C478DE /* MPFoundation.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MPFoundation.h; sourceTree = "<group>"; };
 		86542FA1260AB14F00C478DE /* MixpanelGroup.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MixpanelGroup.h; sourceTree = "<group>"; };
 		86542FA3260AB14F00C478DE /* MixpanelPeople.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MixpanelPeople.h; sourceTree = "<group>"; };
 		86543180260AB3F800C478DE /* ios.modulemap */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.module-map"; name = ios.modulemap; path = Sources/ios.modulemap; sourceTree = "<group>"; };
@@ -418,7 +413,6 @@
 				86542F84260AB14D00C478DE /* MixpanelType.m */,
 				86542F9E260AB14E00C478DE /* MixpanelWatchProperties.h */,
 				86542F92260AB14E00C478DE /* MixpanelWatchProperties.m */,
-				86542F9F260AB14E00C478DE /* MPFoundation.h */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -510,7 +504,6 @@
 				865430C1260AB2A300C478DE /* MixpanelType.h in Headers */,
 				86543058260AB28A00C478DE /* MixpanelGroup.h in Headers */,
 				86543135260AB2C200C478DE /* MPNetworkPrivate.h in Headers */,
-				865430FD260AB2B400C478DE /* MPFoundation.h in Headers */,
 				1727D17626F9090E006C74F3 /* MPDB.h in Headers */,
 				8654311B260AB2BC00C478DE /* MPNetwork.h in Headers */,
 				86543085260AB29400C478DE /* MixpanelPeople.h in Headers */,
@@ -529,7 +522,6 @@
 				86542FB2260AB14F00C478DE /* MixpanelType.h in Headers */,
 				86542FB5260AB14F00C478DE /* Mixpanel.h in Headers */,
 				86542FB4260AB14F00C478DE /* AutomaticEvents.h in Headers */,
-				86542FBD260AB14F00C478DE /* MPFoundation.h in Headers */,
 				86542FB8260AB14F00C478DE /* MixpanelExceptionHandler.h in Headers */,
 				86542FC0260AB14F00C478DE /* MixpanelPeople.h in Headers */,
 				86542FB7260AB14F00C478DE /* MixpanelPeoplePrivate.h in Headers */,
@@ -559,7 +551,6 @@
 				8654311C260AB2BC00C478DE /* MPNetwork.h in Headers */,
 				86543167260AB2CE00C478DE /* SessionMetadata.h in Headers */,
 				8654307B260AB29100C478DE /* MixpanelGroupPrivate.h in Headers */,
-				86543102260AB2B400C478DE /* MPFoundation.h in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -580,7 +571,6 @@
 				86543121260AB2BD00C478DE /* MPNetwork.h in Headers */,
 				8654316C260AB2CF00C478DE /* SessionMetadata.h in Headers */,
 				86543080260AB29200C478DE /* MixpanelGroupPrivate.h in Headers */,
-				86543107260AB2B500C478DE /* MPFoundation.h in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

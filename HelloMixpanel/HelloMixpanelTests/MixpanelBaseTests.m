@@ -138,7 +138,16 @@
 }
 
 - (UIViewController *)topViewController {
-    UIViewController *rootViewController = [UIApplication sharedApplication].keyWindow.rootViewController;
+    UIWindow *keyWindow = nil;
+    for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
+        if ([scene isKindOfClass:[UIWindowScene class]]) {
+            keyWindow = ((UIWindowScene *)scene).keyWindow;
+            if (keyWindow) {
+                break;
+            }
+        }
+    }
+    UIViewController *rootViewController = keyWindow.rootViewController;
     while (rootViewController.presentedViewController) {
         rootViewController = rootViewController.presentedViewController;
     }

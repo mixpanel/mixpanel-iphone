@@ -12,7 +12,6 @@
 #import "MixpanelGroup.h"
 #import "MixpanelGroupPrivate.h"
 #import "MixpanelPrivate.h"
-#import "MPFoundation.h"
 #import "MPLogger.h"
 #import "MPNetworkPrivate.h"
 #import "MPJSONHander.h"
