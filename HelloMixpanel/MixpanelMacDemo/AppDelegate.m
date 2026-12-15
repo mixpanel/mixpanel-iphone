@@ -18,7 +18,7 @@
 @implementation AppDelegate
 
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
-    self.mixpanel = [Mixpanel sharedInstanceWithToken:MIXPANEL_TOKEN];
+    self.mixpanel = [Mixpanel sharedInstanceWithToken:MIXPANEL_TOKEN trackAutomaticEvents:NO];
     self.mixpanel.enableLogging = YES;
     [self.mixpanel registerSuperProperties:@{@"super mac": @1}];
     // Insert code here to initialize your application

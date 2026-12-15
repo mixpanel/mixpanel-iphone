@@ -26,34 +26,10 @@
     return YES;
 }
 
-- (void)applicationWillResignActive:(UIApplication *)application {
-    [self.mixpanel track:@"Session"];
-}
+#pragma mark - UISceneSession lifecycle
 
-- (void)applicationDidEnterBackground:(UIApplication *)application {
-    self.bgTask = [application beginBackgroundTaskWithExpirationHandler:^{
-        NSLog(@"%@ background task %lu cut short", self, (unsigned long)self.bgTask);
-        
-        [application endBackgroundTask:self.bgTask];
-        self.bgTask = UIBackgroundTaskInvalid;
-    }];
-    
-    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-        
-        NSLog(@"%@ starting background task %lu", self, (unsigned long)self.bgTask);
-        
-        // track some events and set some people properties
-        Mixpanel *mixpanel = [Mixpanel sharedInstance];
-        [mixpanel registerSuperProperties:@{@"Background Super Property": @"Hi!"}];
-        [mixpanel track:@"Background Event"];
-        [mixpanel.people set:@"Entered Background" to:[NSDate date]];
-        
-        NSLog(@"%@ ending background task %lu", self, (unsigned long)self.bgTask);
-        [application endBackgroundTask:self.bgTask];
-        self.bgTask = UIBackgroundTaskInvalid;
-    });
-    
-    NSLog(@"%@ dispatched background task %lu", self, (unsigned long)self.bgTask);
+- (UISceneConfiguration *)application:(UIApplication *)application configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession options:(UISceneConnectionOptions *)options {
+    return [[UISceneConfiguration alloc] initWithName:@"Default Configuration" sessionRole:connectingSceneSession.role];
 }
 
 @end
